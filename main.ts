@@ -1,17 +1,17 @@
-// main.ts: Palmetto entry builder for make.fun (Node 22, standard library only).
+// main.ts: Palmetto entry builder for the competition (Node 22, standard library only).
 // Copies game/ and screenshots/ into the output directory and writes
-// output/dossier.json by calling buildDossier from vendor/makefun-game.ts.
-// Run from the repo root: MAKEFUN_OUTPUT_DIR=out node main.ts
+// output/dossier.json by calling buildDossier from vendor/entry-game.ts.
+// Run from the repo root: entrykit_OUTPUT_DIR=out node main.ts
 // The output directory itself is never removed: in the grader it is a
 // bind-mounted volume, so deleting it fails and the run exits 1. Only the
 // three entries this program owns are cleared inside it, one by one.
 import { cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildDossier } from './vendor/makefun-game.ts';
+import { buildDossier } from './vendor/entry-game.ts';
 
 const repoRoot = resolve(fileURLToPath(new URL('.', import.meta.url)));
-const outDir = resolve(process.env.MAKEFUN_OUTPUT_DIR || '/output');
+const outDir = resolve(process.env.entrykit_OUTPUT_DIR || '/output');
 
 mkdirSync(outDir, { recursive: true });
 

@@ -1,8 +1,8 @@
-// make.fun's browser game library for Node 22: one file, the Node standard library only, erasable
+// the competition's browser game library for Node 22: one file, the Node standard library only, erasable
 // TypeScript, so it runs as-is under `node main.ts` with no flags, no build and no install. Copy it to
-// vendor/makefun-game.ts in your repository (a copy anywhere else counts as lines you wrote) and import it:
+// vendor/entry-game.ts in your repository (a copy anywhere else counts as lines you wrote) and import it:
 //
-//   import { buildDossier } from './vendor/makefun-game.ts';
+//   import { buildDossier } from './vendor/entry-game.ts';
 //   writeFileSync('/output/dossier.json', buildDossier('/output', {
 //     text_max_bytes: 163840,
 //     screenshots: { max: 4, max_bytes: 262144 },
@@ -24,7 +24,7 @@
 //   importMapOf(facts)          the page's import map, parsed (imports and scopes, a null value allowed): none when
 //                               the page has none (an import map is optional), or why one it has cannot be used
 //   isRelativeRef(ref)          whether a reference is relative: no scheme, no leading // and no leading /
-//   isRelativeSpecifier(name)   whether a module specifier is relative in JavaScript's sense (./ or ../): a bare
+//   isRelativeSpecifier(name)   whether a module specifier is relative in JavaScript's sense (./ or../): a bare
 //                               name such as "phaser" is not, whatever the import map then makes of it
 //   resolveGamePath(ref, from)  the path under game/ a relative reference names, from the importing file's
 //                               path; null when the reference is not relative or climbs out of game/
@@ -43,7 +43,7 @@
 //                               relative to the importer or through the import map, unresolvable or unmapped bare
 //                               specifiers skipped
 //   canonicalJson(value)        JSON with sorted keys and no spaces: one spelling per value
-//   buildDossier(dir, caps)     the dossier (makefun/dossier/v1) of an entry directory, as canonical JSON bytes
+//   buildDossier(dir, caps)     the dossier (entry/dossier/v1) of an entry directory, as canonical JSON bytes
 //
 // The bounty's scorer gives buildDossier { text_max_bytes, screenshots: { max, max_bytes }, game_max_files,
 // game_max_bytes, game_path_max_bytes } from its gate.json (whose keys are exactly these). Only text_max_bytes
@@ -61,9 +61,9 @@
 // The dossier's text is a "## Game" block (the source, vendored and asset counts and the totals) and then the
 // sources: index.html first, then the source scripts in importOrder's order (the page's classic scripts and module
 // scripts in document order, each module followed by its static imports depth first), then every other source file
-// by path. A source file is one under game/ with extension .html, .js, .mjs, .css, .glsl, .vert, .frag, .wgsl or
-// .json, not under a directory named vendor and not named *.min.js, *.min.mjs or *.min.css; every other file (a
-// library under vendor/ or minified, an image, a sound, a .wasm build) is listed in the Game block (vendored files
+// by path. A source file is one under game/ with extension.html,.js,.mjs,.css,.glsl,.vert,.frag,.wgsl or
+//.json, not under a directory named vendor and not named *.min.js, *.min.mjs or *.min.css; every other file (a
+// library under vendor/ or minified, an image, a sound, a.wasm build) is listed in the Game block (vendored files
 // by path and bytes, assets by extension with counts and bytes), never in the text. Each source follows a header
 // line naming its path, lines and bytes and then its text in a fence. The text holds at most caps.text_max_bytes
 // UTF-8 bytes: every source that fits goes in whole, in that order; the first that does not goes in up to its last
@@ -87,7 +87,7 @@ import { lstatSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 /** The dossier schema buildDossier writes (contracts/dossier.ts DOSSIER_SCHEMA). */
-export const DOSSIER_SCHEMA = 'makefun/dossier/v1';
+export const DOSSIER_SCHEMA = 'entry/dossier/v1';
 /** The most bytes a dossier holds (contracts/dossier.ts DOSSIER_MAX_BYTES): 4 MiB. */
 export const DOSSIER_MAX_BYTES = 4 * 1024 * 1024;
 /** The most images a dossier holds (contracts/dossier.ts DOSSIER_MAX_IMAGES). */
@@ -179,7 +179,7 @@ export interface DossierCaps {
 const utf8 = new TextDecoder('utf-8');
 
 /** Code-unit order, the same on every machine (localeCompare is not). */
-const byCodeUnit = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
+const byCodeUnit = (a: string, b: string): number => (a < b ? -1: a > b ? 1: 0);
 
 const sha256Hex = (bytes: Uint8Array): string => createHash('sha256').update(bytes).digest('hex');
 
@@ -193,7 +193,7 @@ function lineCount(bytes: Uint8Array): number {
   if (bytes.length === 0) return 0;
   let n = 0;
   for (const b of bytes) if (b === 0x0a) n++;
-  return bytes[bytes.length - 1] === 0x0a ? n : n + 1;
+  return bytes[bytes.length - 1] === 0x0a ? n: n + 1;
 }
 
 /** A Markdown fence one backtick longer than the longest run in `body`, three at least. */
@@ -205,7 +205,7 @@ function fenceFor(body: string): string {
 
 /** The fence's language tag for a source path. */
 function languageOf(path: string): string {
-  const ext = /\.([A-Za-z0-9]+)$/.exec(path)?.[1]?.toLowerCase() ?? '';
+  const ext = /\.([A-Za-z0-9]+)$/.exec(path)?.[1]?.toLowerCase ?? '';
   if (ext === 'mjs' || ext === 'js') return 'js';
   if (ext === 'glsl' || ext === 'vert' || ext === 'frag') return 'glsl';
   if (ext === 'wgsl') return 'wgsl';
@@ -239,7 +239,7 @@ export function classifyGamePath(path: string): GameFileClass {
   const base = segs[segs.length - 1] ?? '';
   const dirs = segs.slice(0, -1);
   if (dirs.includes('vendor') || GENERATED_NAME.test(base)) return 'vendored';
-  return SOURCE_NAME.test(base) ? 'source' : 'asset';
+  return SOURCE_NAME.test(base) ? 'source': 'asset';
 }
 
 /** Whether a path under game/ is a source file (classifyGamePath returns 'source'). */
@@ -261,22 +261,22 @@ export function readGameTree(gameDir: string, caps: GameCaps = {}): GameTree {
   } catch {
     throw new DossierError('game/: no such directory: a game is a directory of static files, its index.html at its root');
   }
-  if (!root.isDirectory()) throw new DossierError('game/: not a directory (a game is a directory of static files)');
+  if (!root.isDirectory) throw new DossierError('game/: not a directory (a game is a directory of static files)');
   const files: GameFile[] = [];
   const directories: string[] = [];
   const stack: string[] = [''];
   let count = 0;
   let totalBytes = 0;
   while (stack.length > 0) {
-    const rel = stack.pop()!;
+    const rel = stack.pop!;
     let entries;
     try {
-      entries = readdirSync(rel === '' ? gameDir : join(gameDir, rel), { withFileTypes: true });
+      entries = readdirSync(rel === '' ? gameDir: join(gameDir, rel), { withFileTypes: true });
     } catch (err) {
-      throw new DossierError(`game/${rel === '' ? '' : `${rel}/`}: cannot be read (${(err as Error).message})`);
+      throw new DossierError(`game/${rel === '' ? '': `${rel}/`}: cannot be read (${(err as Error).message})`);
     }
     for (const e of entries) {
-      const path = rel === '' ? e.name : `${rel}/${e.name}`;
+      const path = rel === '' ? e.name: `${rel}/${e.name}`;
       const pathBytes = byteLength(path);
       if (pathBytes > c.game_path_max_bytes) {
         throw new DossierError(`game/${path}: a path of ${pathBytes} bytes, over the ${c.game_path_max_bytes} allowed (game_path_max_bytes)`, 'game_path_max_bytes');
@@ -292,10 +292,10 @@ export function readGameTree(gameDir: string, caps: GameCaps = {}): GameTree {
       if (count > c.game_max_files) {
         throw new DossierError(`game/: holds more than the ${c.game_max_files} files and directories allowed (game_max_files)`, 'game_max_files');
       }
-      if (st.isDirectory()) {
+      if (st.isDirectory) {
         directories.push(path);
         stack.push(path);
-      } else if (st.isFile()) {
+      } else if (st.isFile) {
         totalBytes += st.size;
         if (totalBytes > c.game_max_bytes) {
           throw new DossierError(`game/: its files come to more than the ${c.game_max_bytes} bytes allowed (game_max_bytes)`, 'game_max_bytes');
@@ -393,14 +393,14 @@ function tagEnd(html: string, from: number): number {
 
 /** A tag body's attributes, names lowercased, values unquoted; a present attribute with no value is ''. */
 function attributesOf(body: string): Map<string, string> {
-  const out = new Map<string, string>();
+  const out = new Map<string, string>;
   let i = 0;
   while (i < body.length) {
     while (i < body.length && /[\s/]/.test(body[i]!)) i++;
     if (i >= body.length) break;
     const start = i;
     while (i < body.length && !/[\s=/>]/.test(body[i]!)) i++;
-    const name = body.slice(start, i).toLowerCase();
+    const name = body.slice(start, i).toLowerCase;
     while (i < body.length && /\s/.test(body[i]!)) i++;
     let value = '';
     if (body[i] === '=') {
@@ -409,8 +409,8 @@ function attributesOf(body: string): Map<string, string> {
       const quote = body[i];
       if (quote === '"' || quote === "'") {
         const end = body.indexOf(quote, i + 1);
-        value = body.slice(i + 1, end < 0 ? body.length : end);
-        i = end < 0 ? body.length : end + 1;
+        value = body.slice(i + 1, end < 0 ? body.length: end);
+        i = end < 0 ? body.length: end + 1;
       } else {
         // An unquoted value runs to whitespace or the tag's >; a / inside it is part of the value.
         const s = i;
@@ -430,7 +430,7 @@ function closeIndexOf(html: string, from: number, name: string): number {
     if (html[i] !== '<') continue;
     let hit = true;
     for (let j = 1; j < needle.length; j++) {
-      const a = html[i + j]!.toLowerCase();
+      const a = html[i + j]!.toLowerCase;
       if (a !== needle[j]) {
         hit = false;
         break;
@@ -457,29 +457,29 @@ export function htmlFacts(html: string): HtmlFacts {
     if (at < 0) break;
     if (html.startsWith('<!--', at)) {
       const end = html.indexOf('-->', at + 4);
-      i = end < 0 ? html.length : end + 3;
+      i = end < 0 ? html.length: end + 3;
       continue;
     }
     if (html.startsWith('<!', at)) {
       const end = html.indexOf('>', at + 2);
-      i = end < 0 ? html.length : end + 1;
+      i = end < 0 ? html.length: end + 1;
       continue;
     }
-    const rest = html.slice(at + 1, at + 8).toLowerCase();
+    const rest = html.slice(at + 1, at + 8).toLowerCase;
     if (rest.startsWith('script') && !/[A-Za-z0-9]/.test(html[at + 7] ?? '')) {
       const end = tagEnd(html, at + 7);
       if (end < 0) break;
       const attrs = attributesOf(html.slice(at + 7, end));
-      const type = (attrs.get('type') ?? '').trim().toLowerCase();
+      const type = (attrs.get('type') ?? '').trim.toLowerCase;
       const src = attrs.get('src') ?? null;
       let body = '';
       if (src === null) {
         const close = closeIndexOf(html, end + 1, 'script');
-        body = html.slice(end + 1, close < 0 ? html.length : close);
-        i = close < 0 ? html.length : close + 8;
+        body = html.slice(end + 1, close < 0 ? html.length: close);
+        i = close < 0 ? html.length: close + 8;
       } else {
         const close = closeIndexOf(html, end + 1, 'script');
-        i = close < 0 ? html.length : close + 8;
+        i = close < 0 ? html.length: close + 8;
       }
       if (type === 'importmap') {
         let value: unknown = null;
@@ -491,7 +491,7 @@ export function htmlFacts(html: string): HtmlFacts {
         }
         importMaps.push({ value, error });
       } else {
-        scripts.push({ src, type, text: src === null ? body : '' });
+        scripts.push({ src, type, text: src === null ? body: '' });
       }
       continue;
     }
@@ -500,7 +500,7 @@ export function htmlFacts(html: string): HtmlFacts {
       if (end < 0) break;
       const attrs = attributesOf(html.slice(at + 5, end));
       const href = attrs.get('href');
-      if (href !== undefined) links.push({ href, rel: (attrs.get('rel') ?? '').trim().toLowerCase() });
+      if (href !== undefined) links.push({ href, rel: (attrs.get('rel') ?? '').trim.toLowerCase });
       i = end + 1;
       continue;
     }
@@ -515,7 +515,7 @@ export function htmlFacts(html: string): HtmlFacts {
       continue;
     }
     const end = tagEnd(html, at + 1);
-    i = end < 0 ? html.length : end + 1;
+    i = end < 0 ? html.length: end + 1;
   }
   return { scripts, links, resources, importMaps };
 }
@@ -587,7 +587,7 @@ export function isRelativeRef(ref: string): boolean {
 }
 
 /**
- * Whether a module specifier is relative in JavaScript's sense: it starts with ./ or ../ (or is . or ..). A
+ * Whether a module specifier is relative in JavaScript's sense: it starts with./ or../ (or is. or..). A
  * specifier like `phaser` or `main.js` is bare: a browser resolves it through the import map or fails, it never
  * loads a file beside the importer. isRelativeRef answers for a URL reference (an attribute or an import-map value),
  * where `main.js` is relative to the page.
@@ -604,14 +604,14 @@ export function isRelativeSpecifier(specifier: string): boolean {
 export function resolveGamePath(ref: string, from: string): string | null {
   if (!isRelativeRef(ref)) return null;
   const cut = ref.search(/[?#]/);
-  const raw = cut < 0 ? ref : ref.slice(0, cut);
+  const raw = cut < 0 ? ref: ref.slice(0, cut);
   if (raw === '') return null;
   const parts = from.split('/').slice(0, -1);
   for (const seg of raw.split('/')) {
     if (seg === '' || seg === '.') continue;
     if (seg === '..') {
       if (parts.length === 0) return null;
-      parts.pop();
+      parts.pop;
       continue;
     }
     parts.push(seg);
@@ -645,7 +645,7 @@ function entryOf(entries: Record<string, string | null>, specifier: string): Imp
  */
 function scopePath(scope: string): string | null {
   const cut = scope.search(/[?#]/);
-  const raw = cut < 0 ? scope : scope.slice(0, cut);
+  const raw = cut < 0 ? scope: scope.slice(0, cut);
   if (raw === '.' || raw === './') return '';
   return resolveGamePath(scope, INDEX_HTML);
 }
@@ -676,7 +676,7 @@ export function importMapMatch(map: ImportMap | null, specifier: string, from: s
  */
 export function mappedSpecifier(map: ImportMap | null, specifier: string, from: string = INDEX_HTML): string | null {
   const match = importMapMatch(map, specifier, from);
-  return match.found ? match.value : null;
+  return match.found ? match.value: null;
 }
 
 /** The path a specifier names from `from`: relative to the importer, or through the import map; null when neither gives a path under game/. */
@@ -696,7 +696,7 @@ const IDENT = /[A-Za-z0-9_$]/;
 /**
  * A module's static import and export-from specifiers, in source order, by a lexical scan: comments, strings,
  * template literals and regular-expression literals are skipped, so the words inside them are never read as
- * imports. This is not a parser; it recognizes `import 'x'`, `import ... from 'x'`, `export ... from 'x'` and
+ * imports. This is not a parser; it recognizes `import 'x'`, `import... from 'x'`, `export... from 'x'` and
  * `export * from 'x'`, and leaves anything else alone.
  */
 export function sourceImports(source: string): string[] {
@@ -707,7 +707,7 @@ export function sourceImports(source: string): string[] {
   const regexPosition = (prev: string): boolean => prev === '' || '([{,;:=!&|?+-*%^~<>'.includes(prev);
   let prev = '';
 
-  const skipSpace = (): void => {
+  const skipSpace = : void => {
     for (;;) {
       while (i < n && /\s/.test(source[i]!)) i++;
       if (source.startsWith('//', i)) {
@@ -716,7 +716,7 @@ export function sourceImports(source: string): string[] {
       }
       if (source.startsWith('/*', i)) {
         const end = source.indexOf('*/', i + 2);
-        i = end < 0 ? n : end + 2;
+        i = end < 0 ? n: end + 2;
         continue;
       }
       return;
@@ -734,7 +734,7 @@ export function sourceImports(source: string): string[] {
       if (ch === '\\') {
         const next = source[i + 1];
         if (next === undefined) return null;
-        s += next === 'n' ? '\n' : next === 't' ? '\t' : next === 'r' ? '\r' : next;
+        s += next === 'n' ? '\n': next === 't' ? '\t': next === 'r' ? '\r': next;
         i += 2;
         continue;
       }
@@ -744,7 +744,7 @@ export function sourceImports(source: string): string[] {
     }
     return null;
   };
-  const skipTemplate = (): void => {
+  const skipTemplate = : void => {
     i++;
     while (i < n) {
       const ch = source[i]!;
@@ -759,7 +759,7 @@ export function sourceImports(source: string): string[] {
       i++;
     }
   };
-  const skipRegex = (): void => {
+  const skipRegex = : void => {
     i++;
     let inClass = false;
     while (i < n) {
@@ -777,14 +777,14 @@ export function sourceImports(source: string): string[] {
       i++;
     }
   };
-  const readWord = (): string => {
+  const readWord = : string => {
     const start = i;
     while (i < n && IDENT.test(source[i]!)) i++;
     return source.slice(start, i);
   };
   /** Reads a string literal at i, or null; advances past it either way. */
-  const maybeString = (): string | null => {
-    skipSpace();
+  const maybeString = : string | null => {
+    skipSpace;
     const ch = source[i];
     if (ch !== '"' && ch !== "'") return null;
     return skipString(ch);
@@ -792,7 +792,7 @@ export function sourceImports(source: string): string[] {
   /** From just after `import`/`export`, reads a clause and its `from 'x'`; returns the specifier or null. */
   const clause = (stopAt: string[]): string | null => {
     for (;;) {
-      skipSpace();
+      skipSpace;
       if (i >= n) return null;
       const ch = source[i]!;
       if (stopAt.includes(ch)) return null;
@@ -806,9 +806,9 @@ export function sourceImports(source: string): string[] {
         continue;
       }
       if (IDENT_START.test(ch)) {
-        const word = readWord();
+        const word = readWord;
         if (word === 'from') {
-          const spec = maybeString();
+          const spec = maybeString;
           return spec;
         }
         if (word === 'as' || word === 'type') continue;
@@ -819,7 +819,7 @@ export function sourceImports(source: string): string[] {
   };
 
   while (i < n) {
-    skipSpace();
+    skipSpace;
     if (i >= n) break;
     const ch = source[i]!;
     if (ch === '"' || ch === "'") {
@@ -828,28 +828,28 @@ export function sourceImports(source: string): string[] {
       continue;
     }
     if (ch === '`') {
-      skipTemplate();
+      skipTemplate;
       prev = '`';
       continue;
     }
     if (ch === '/') {
-      if (regexPosition(prev)) skipRegex();
+      if (regexPosition(prev)) skipRegex;
       else i++;
       prev = '/';
       continue;
     }
     if (IDENT_START.test(ch)) {
-      const word = readWord();
+      const word = readWord;
       prev = 'a';
       if (word === 'import') {
-        skipSpace();
+        skipSpace;
         if (source[i] === '(' || source[i] === '.') continue;
         const spec = clause(['=', ';']);
         if (spec !== null) out.push(spec);
         continue;
       }
       if (word === 'export') {
-        skipSpace();
+        skipSpace;
         if (source[i] !== '*' && source[i] !== '{') continue;
         const spec = clause(['=', ';']);
         if (spec !== null) out.push(spec);
@@ -891,7 +891,7 @@ const CLASSIC_SCRIPT_TYPES = new Set([
 
 /** Whether a <script>'s type (htmlFacts lowercases and trims it) makes it a classic script: none, or a JavaScript MIME type. */
 function isClassicScript(type: string): boolean {
-  return type === '' || CLASSIC_SCRIPT_TYPES.has(type.split(';')[0]!.trim());
+  return type === '' || CLASSIC_SCRIPT_TYPES.has(type.split(';')[0]!.trim);
 }
 
 /**
@@ -911,10 +911,10 @@ export function importOrder(sources: readonly GameSource[], facts: HtmlFacts): s
   const map = importMapOf(facts).map;
   const textOf = (path: string): string => {
     const file = byPath.get(path);
-    return file === undefined ? '' : text(file.bytes);
+    return file === undefined ? '': text(file.bytes);
   };
   const order: string[] = [];
-  const seen = new Set<string>();
+  const seen = new Set<string>;
   const visit = (path: string, walk = true): void => {
     if (seen.has(path) || !MODULE_NAME.test(path) || !byPath.has(path)) return;
     seen.add(path);
@@ -936,7 +936,7 @@ export function importOrder(sources: readonly GameSource[], facts: HtmlFacts): s
     }
     if (script.src !== null) {
       // A script's src is a URL reference, not a module specifier: `main.js` is relative to the page.
-      const target = isRelativeRef(script.src) ? resolveGamePath(script.src, INDEX_HTML) : resolveSpecifier(script.src, INDEX_HTML, map);
+      const target = isRelativeRef(script.src) ? resolveGamePath(script.src, INDEX_HTML): resolveSpecifier(script.src, INDEX_HTML, map);
       if (target !== null) visit(target);
     } else {
       for (const specifier of sourceImports(script.text)) {
@@ -967,9 +967,9 @@ export function canonicalJson(value: unknown): string {
     if (proto !== Object.prototype && proto !== null) throw new TypeError('canonicalJson: only plain objects and arrays');
     const o = value as Record<string, unknown>;
     return `{${Object.keys(o)
-      .sort(byCodeUnit)
-      .map((k) => `${JSON.stringify(k)}:${canonicalJson(o[k])}`)
-      .join(',')}}`;
+.sort(byCodeUnit)
+.map((k) => `${JSON.stringify(k)}:${canonicalJson(o[k])}`)
+.join(',')}}`;
   }
   throw new TypeError(`canonicalJson: a ${typeof value} has no JSON form`);
 }
@@ -985,9 +985,9 @@ const opensWith = (bytes: Uint8Array, magic: readonly number[], at = 0): boolean
 
 /** A dossier image's extension's group: a file's bytes grouped by the extension the Game block counts. */
 const extensionOf = (path: string): string => {
-  const base = path.split('/').pop() ?? '';
+  const base = path.split('/').pop ?? '';
   const dot = base.lastIndexOf('.');
-  return dot > 0 ? base.slice(dot + 1).toLowerCase() : '(none)';
+  return dot > 0 ? base.slice(dot + 1).toLowerCase: '(none)';
 };
 
 /** The `## Game` block's lines: what game/ holds, by class, with the totals (no source text). */
@@ -1004,10 +1004,10 @@ function gameBlockLines(tree: GameTree): string[] {
   ];
   if (vendored.length > 0) {
     const listed = vendored.slice(0, VENDORED_LISTED).map((f) => `game/${f.path} (${f.bytes} bytes)`);
-    const more = vendored.length > VENDORED_LISTED ? `, and ${vendored.length - VENDORED_LISTED} more` : '';
+    const more = vendored.length > VENDORED_LISTED ? `, and ${vendored.length - VENDORED_LISTED} more`: '';
     lines.push(`  ${listed.join(', ')}${more}`);
   }
-  const byExt = new Map<string, { n: number; bytes: number }>();
+  const byExt = new Map<string, { n: number; bytes: number }>;
   for (const f of assets) {
     const ext = extensionOf(f.path);
     const at = byExt.get(ext) ?? { n: 0, bytes: 0 };
@@ -1016,10 +1016,10 @@ function gameBlockLines(tree: GameTree): string[] {
     byExt.set(ext, at);
   }
   const extText = [...byExt]
-    .sort((a, b) => byCodeUnit(a[0], b[0]))
-    .map(([ext, at]) => `${ext} ${at.n} (${at.bytes} bytes)`)
-    .join(', ');
-  lines.push(`Assets: ${extText === '' ? 'none' : extText}`);
+.sort((a, b) => byCodeUnit(a[0], b[0]))
+.map(([ext, at]) => `${ext} ${at.n} (${at.bytes} bytes)`)
+.join(', ');
+  lines.push(`Assets: ${extText === '' ? 'none': extText}`);
   lines.push(`Totals: ${tree.count} files and directories (${tree.totalBytes} bytes)`);
   return lines;
 }
@@ -1065,7 +1065,7 @@ function sourceHead(heading: string, code: { norm: Uint8Array; text: string; fen
 }
 
 /**
- * The dossier (makefun/dossier/v1, contracts/dossier.ts) of an entry directory, as canonical JSON bytes:
+ * The dossier (entry/dossier/v1, contracts/dossier.ts) of an entry directory, as canonical JSON bytes:
  * `dir/game/`'s sources and `dir/screenshots/`'s PNG and JPEG files (names starting with '.' skipped). `images` are
  * the screenshots in name order, the first the cover; `text` is a "## Game" block (the source, vendored and asset
  * counts and the totals) then "## Sources", index.html first, then the source JS files in importOrder's order,
@@ -1110,11 +1110,11 @@ export function buildDossier(dir: string, caps: DossierCaps): Uint8Array {
   const sources = tree.files.filter((f) => f.cls === 'source').map((f) => ({ path: f.path, bytes: new Uint8Array(readFileSync(join(gameDir, f.path))) }));
   const byPath = new Map(sources.map((s) => [s.path, s]));
   const ordered = importOrder(sources, html).filter((p) => p !== INDEX_HTML);
-  const seen = new Set<string>([INDEX_HTML, ...ordered]);
+  const seen = new Set<string>([INDEX_HTML,...ordered]);
   const rest = sources.map((s) => s.path).filter((p) => !seen.has(p)).sort(byCodeUnit);
-  const order = [INDEX_HTML, ...ordered, ...rest];
+  const order = [INDEX_HTML,...ordered,...rest];
 
-  const codes = new Map<string, SourceCode>();
+  const codes = new Map<string, SourceCode>;
   const codeOf = (path: string): SourceCode | null => {
     let code = codes.get(path);
     if (code !== undefined) return code;
@@ -1122,13 +1122,13 @@ export function buildDossier(dir: string, caps: DossierCaps): Uint8Array {
     if (file === undefined) return null;
     const t = text(file.bytes);
     const fence = fenceFor(t);
-    const block = `${fence}${languageOf(path)}\n${t}${t.endsWith('\n') ? '' : '\n'}${fence}\n\n`;
+    const block = `${fence}${languageOf(path)}\n${t}${t.endsWith('\n') ? '': '\n'}${fence}\n\n`;
     code = { norm: file.bytes, text: t, fence, block, blockBytes: byteLength(block), lines: lineCount(file.bytes) };
     codes.set(path, code);
     return code;
   };
 
-  const shotNames = (() => {
+  const shotNames = ( => {
     const shotsDir = join(dir, 'screenshots');
     let shotDirStat;
     try {
@@ -1136,27 +1136,27 @@ export function buildDossier(dir: string, caps: DossierCaps): Uint8Array {
     } catch {
       throw new DossierError('buildDossier: no screenshots/ directory: an entry hands in 3 or 4 renders of its game, the first by name the cover');
     }
-    if (!shotDirStat.isDirectory()) throw new DossierError('buildDossier: screenshots is not a directory: an entry hands in 3 or 4 renders of its game, the first by name the cover');
+    if (!shotDirStat.isDirectory) throw new DossierError('buildDossier: screenshots is not a directory: an entry hands in 3 or 4 renders of its game, the first by name the cover');
     let names: string[];
     try {
       names = readdirSync(shotsDir, { withFileTypes: true })
-        .filter((e) => e.isFile() && !e.name.startsWith('.'))
-        .map((e) => e.name)
-        .sort(byCodeUnit);
+.filter((e) => e.isFile && !e.name.startsWith('.'))
+.map((e) => e.name)
+.sort(byCodeUnit);
     } catch (err) {
       throw new DossierError(`buildDossier: screenshots/ cannot be read (${(err as Error).message})`);
     }
     return names;
-  })();
+  });
   if (shotNames.length === 0) throw new DossierError('buildDossier: screenshots/ holds no image: the first is the cover');
   if (shotNames.length > maxImages.n) throw new DossierError(`buildDossier: screenshots/ holds ${shotNames.length} files, over the ${maxImages.n} ${maxImages.whose}`, 'screenshots.max');
   const images = shotNames.map((name) => {
-    if (!IMAGE_NAME.test(name)) throw new DossierError(`buildDossier: screenshots/${name}: a name is letters, digits and . _ -, 1 to 128 characters, not starting with . or -`);
+    if (!IMAGE_NAME.test(name)) throw new DossierError(`buildDossier: screenshots/${name}: a name is letters, digits and. _ -, 1 to 128 characters, not starting with. or -`);
     const size = lstatSync(join(dir, 'screenshots', name)).size;
     if (size > maxImageBytes.n) throw new DossierError(`buildDossier: screenshots/${name} is ${size} bytes, over the ${maxImageBytes.n} ${maxImageBytes.whose}`, 'screenshots.max_bytes');
     const bytes = new Uint8Array(readFileSync(join(dir, 'screenshots', name)));
     if (bytes.length > maxImageBytes.n) throw new DossierError(`buildDossier: screenshots/${name} is ${bytes.length} bytes, over the ${maxImageBytes.n} ${maxImageBytes.whose}`, 'screenshots.max_bytes');
-    const media_type = opensWith(bytes, PNG_MAGIC) ? 'image/png' : opensWith(bytes, JPEG_MAGIC) ? 'image/jpeg' : null;
+    const media_type = opensWith(bytes, PNG_MAGIC) ? 'image/png': opensWith(bytes, JPEG_MAGIC) ? 'image/jpeg': null;
     if (media_type === null) throw new DossierError(`buildDossier: screenshots/${name} is neither a PNG nor a JPEG`);
     return { name, media_type, sha256: sha256Hex(bytes), base64: Buffer.from(bytes).toString('base64') };
   });
@@ -1164,26 +1164,26 @@ export function buildDossier(dir: string, caps: DossierCaps): Uint8Array {
   const head = [...gameBlockLines(tree), '', '## Sources', '', ''].join('\n');
   const sections = order.map((path) => {
     const code = codeOf(path);
-    const lines = code === null ? 0 : code.lines;
-    const bytes = code === null ? 0 : code.norm.length;
-    const heading = `### game/${path} (${lines} ${lines === 1 ? 'line' : 'lines'}, ${bytes} bytes)\n\n`;
-    const shown = lines === 0 ? null : code;
-    return { heading, code: shown, size: byteLength(heading) + (shown === null ? 0 : shown.blockBytes), bytes };
+    const lines = code === null ? 0: code.lines;
+    const bytes = code === null ? 0: code.norm.length;
+    const heading = `### game/${path} (${lines} ${lines === 1 ? 'line': 'lines'}, ${bytes} bytes)\n\n`;
+    const shown = lines === 0 ? null: code;
+    return { heading, code: shown, size: byteLength(heading) + (shown === null ? 0: shown.blockBytes), bytes };
   });
   // restBytes[k]: the source bytes of the files after section k.
   const restBytes = new Array<number>(sections.length + 1).fill(0);
-  for (let k = sections.length - 1; k >= 0; k--) restBytes[k] = restBytes[k + 1]! + (k + 1 < sections.length ? sections[k + 1]!.bytes : 0);
+  for (let k = sections.length - 1; k >= 0; k--) restBytes[k] = restBytes[k + 1]! + (k + 1 < sections.length ? sections[k + 1]!.bytes: 0);
 
-  const cutLine = (files: number, bytes: number): string => `[Cut at ${max} bytes: ${files} file${files === 1 ? '' : 's'} and ${bytes} bytes of source left out.]\n`;
+  const cutLine = (files: number, bytes: number): string => `[Cut at ${max} bytes: ${files} file${files === 1 ? '': 's'} and ${bytes} bytes of source left out.]\n`;
   let out = head;
   let used = byteLength(head);
   let kept = 0;
   for (; kept < sections.length; kept++) {
     const section = sections[kept]!;
     const restCount = sections.length - kept - 1;
-    const tail = restCount === 0 ? 0 : byteLength(cutLine(restCount, restBytes[kept]!));
+    const tail = restCount === 0 ? 0: byteLength(cutLine(restCount, restBytes[kept]!));
     if (used + section.size + tail > max) break;
-    out += section.code === null ? section.heading : `${section.heading}${section.code.block}`;
+    out += section.code === null ? section.heading: `${section.heading}${section.code.block}`;
     used += section.size;
   }
   if (kept < sections.length) {
@@ -1191,7 +1191,7 @@ export function buildDossier(dir: string, caps: DossierCaps): Uint8Array {
     const first = sections[kept]!;
     const restCount = sections.length - kept - 1;
     const after = restBytes[kept]!;
-    const part = first.code === null ? null : sourceHead(first.heading, first.code, languageOf(order[kept]!), max - used, (hidden) => cutLine(restCount, after + hidden));
+    const part = first.code === null ? null: sourceHead(first.heading, first.code, languageOf(order[kept]!), max - used, (hidden) => cutLine(restCount, after + hidden));
     out += part ?? cutLine(restCount + 1, after + first.bytes);
   }
   if (byteLength(out) > max) throw new DossierError(`buildDossier: caps.text_max_bytes ${max} cannot hold even the Game block and the cut line`, 'text_max_bytes');

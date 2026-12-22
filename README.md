@@ -1,11 +1,6 @@
 # Palmetto
 
-[![make.fun · gta6-01](https://make.fun/badge/gta6-01.svg)](https://make.fun/bounty/gta6-01?utm_source=github&utm_medium=readme&utm_campaign=gta6-01)
-[![rank](https://make.fun/badge/gta6-01/bshemphang/palmetto/rank.svg)](https://make.fun/bounty/gta6-01/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=gta6-01)
-[![reward](https://make.fun/badge/gta6-01/bshemphang/palmetto/reward.svg)](https://make.fun/bounty/gta6-01?utm_source=github&utm_medium=readme&utm_campaign=gta6-01)
-Sign up with my referral link: https://make.fun/r/v6wvv0dh
-
-Palmetto is a sun-soaked open-world crime game built for the make.fun gta6-01 bounty. You play Rico Vane, a wheelman fresh out of the Docks, working five story missions for crew boss Mara while the Palmetto PD, taxi fares and package runs fill the streets around you. Everything is original: the city, the characters, the vehicles, the story, the art and the sound. Pure HTML5 canvas and vanilla JavaScript, no engine, no libraries, no network requests.
+Palmetto is a sun-soaked open-world crime game built for the competition gta6-01 bounty. You play Rico Vane, a wheelman fresh out of the Docks, working five story missions for crew boss Mara while the Palmetto PD, taxi fares and package runs fill the streets around you. Everything is original: the city, the characters, the vehicles, the story, the art and the sound. Pure HTML5 canvas and vanilla JavaScript, no engine, no libraries, no network requests.
 
 ## How to play
 
@@ -38,7 +33,7 @@ Open `game/index.html` in desktop Chrome, or serve the folder with `node serve.t
 `main.ts` (Node 22, standard library only) copies `game/` and `screenshots/` into the output directory and writes `dossier.json` with the kit dossier builder:
 
 ```sh
-mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
+mkdir -p out && entrykit_OUTPUT_DIR=out node main.ts
 ```
 
-Built by x3npai for the make.fun gta6-01 bounty. Competition page: https://make.fun/bounty/gta6-01
+Built by x3npai for the competition gta6-01 bounty. Competition page: 
